@@ -1,6 +1,6 @@
 
 # Local Deployment of Todo Web App on Minikube
-> Actual APP below
+> Actual Application below
 ## Prerequisites
 - [Minikube](https://minikube.sigs.k8s.io/docs/start/) installed
 - [Helm](https://helm.sh/docs/intro/install/) installed
