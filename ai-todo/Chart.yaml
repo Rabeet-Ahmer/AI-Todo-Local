@@ -1,0 +1,22 @@
+apiVersion: v2
+name: ai-todo
+description: A Helm chart for AI Todo Web App (Next.js Frontend + FastAPI Backend)
+
+type: application
+
+# Chart version - increment on chart changes
+version: 0.1.0
+
+# Application version
+appVersion: "1.0.0"
+
+keywords:
+  - todo
+  - nextjs
+  - fastapi
+  - better-auth
+
+maintainers:
+  - name: AI Todo Team
+
+home: https://github.com/your-org/ai-todo

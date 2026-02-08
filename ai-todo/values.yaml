@@ -1,0 +1,219 @@
+# Default values for ai-todo Helm chart
+# This deploys Next.js frontend + FastAPI backend for the Todo Web App
+
+# =============================================================================
+# GLOBAL SETTINGS
+# =============================================================================
+nameOverride: ""
+fullnameOverride: ""
+
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+# =============================================================================
+# FRONTEND (Next.js + Better Auth)
+# =============================================================================
+frontend:
+  enabled: true
+  replicaCount: 1
+
+  image:
+    repository: ai-todo-frontend
+    pullPolicy: IfNotPresent
+    tag: "latest"
+
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 3000
+
+  # Environment variables for frontend
+  env:
+    # Better Auth configuration
+    BETTER_AUTH_URL: "http://ai-todo-frontend"
+    NEXT_PUBLIC_AUTH_URL: "http://localhost:3000"
+    # FastAPI backend URL (internal service)
+    NEXT_PUBLIC_API_URL: "http://ai-todo-backend:8000/api/v1"
+    # Next.js settings
+    NEXT_TELEMETRY_DISABLED: "1"
+    NODE_ENV: "production"
+
+  # Resource limits
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+  # Health probes
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 3000
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  readinessProbe:
+    httpGet:
+      path: /
+      port: 3000
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+  # Pod settings
+  podAnnotations: {}
+  podLabels: {}
+  podSecurityContext: {}
+  securityContext: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+  # Autoscaling
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 80
+
+# =============================================================================
+# BACKEND (FastAPI)
+# =============================================================================
+backend:
+  enabled: true
+  replicaCount: 1
+
+  image:
+    repository: ai-todo-backend
+    pullPolicy: IfNotPresent
+    tag: "latest"
+
+  service:
+    type: ClusterIP
+    port: 8000
+    targetPort: 8000
+
+  # Environment variables for backend
+  env:
+    # API settings
+    API_V1_PREFIX: "/api/v1"
+    HOST: "0.0.0.0"
+    PORT: "8000"
+    ENVIRONMENT: "production"
+    # CORS - frontend service URL
+    CORS_ORIGINS: "http://ai-todo-frontend,http://localhost:3000"
+    # JWT algorithm
+    JWT_ALGORITHM: "HS256"
+    # Database pool settings
+    DB_POOL_SIZE: "10"
+    DB_MAX_OVERFLOW: "20"
+
+  # Resource limits
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+  # Health probes
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8000
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 8000
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+  # Pod settings
+  podAnnotations: {}
+  podLabels: {}
+  podSecurityContext: {}
+  securityContext: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+  # Autoscaling
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 80
+
+# =============================================================================
+# SECRETS (Sensitive configuration)
+# =============================================================================
+secrets:
+  # Set to false if you want to use existing secrets
+  create: true
+  # Name of existing secret (used if create: false)
+  existingSecret: ""
+
+  # IMPORTANT: Override these in your deployment!
+  # For production, use sealed-secrets or external secrets manager
+  data:
+    # Database connection string (Neon PostgreSQL)
+    # Frontend uses: postgresql://user:pass@host/db?sslmode=require
+    # Backend uses: postgresql+asyncpg://user:pass@host/db
+    DATABASE_URL: "postgresql://user:password@localhost:5432/aitodo?sslmode=require"
+    DATABASE_URL_ASYNC: "postgresql+asyncpg://user:password@localhost:5432/aitodo"
+
+    # JWT Secret - MUST be same for Better Auth and FastAPI
+    BETTER_AUTH_SECRET: "your-super-secret-key-change-in-production"
+    JWT_SECRET_KEY: "your-super-secret-key-change-in-production"
+
+# =============================================================================
+# INGRESS (Optional - for external access)
+# =============================================================================
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations: {}
+    # kubernetes.io/tls-acme: "true"
+    # nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+
+  hosts:
+    - host: todo.local
+      paths:
+        # Frontend routes
+        - path: /
+          pathType: Prefix
+          service: frontend
+        # Backend API routes
+        - path: /api
+          pathType: Prefix
+          service: backend
+
+  tls: []
+    # - secretName: todo-tls
+    #   hosts:
+    #     - todo.local
+
+# =============================================================================
+# ADDITIONAL VOLUMES (if needed)
+# =============================================================================
+volumes: []
+volumeMounts: []

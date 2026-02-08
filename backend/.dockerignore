@@ -1,0 +1,51 @@
+# Virtual environments
+.venv
+venv
+env
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+
+# Environment files (should be passed at runtime)
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Documentation
+*.md
+!README.md
+
+# Testing
+.pytest_cache
+.coverage
+htmlcov
+.tox
+
+# Build artifacts
+*.egg-info
+dist
+build
+
+# UV cache
+.uv
+
+# Alembic (migrations may be needed, but versions folder can be excluded if not needed)
+# alembic/versions/
+
+# Logs
+*.log

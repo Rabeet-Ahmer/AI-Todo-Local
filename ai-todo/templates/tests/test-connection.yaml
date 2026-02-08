@@ -1,0 +1,35 @@
+{{- if .Values.frontend.enabled }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "ai-todo.fullname" . }}-test-frontend"
+  labels:
+    {{- include "ai-todo.frontend.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: wget
+      image: busybox
+      command: ['wget']
+      args: ['{{ include "ai-todo.frontend.fullname" . }}:{{ .Values.frontend.service.port }}']
+  restartPolicy: Never
+{{- end }}
+---
+{{- if .Values.backend.enabled }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "ai-todo.fullname" . }}-test-backend"
+  labels:
+    {{- include "ai-todo.backend.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: wget
+      image: busybox
+      command: ['wget']
+      args: ['{{ include "ai-todo.backend.fullname" . }}:{{ .Values.backend.service.port }}/health']
+  restartPolicy: Never
+{{- end }}
